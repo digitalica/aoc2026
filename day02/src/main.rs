@@ -1,5 +1,8 @@
 use std::fs;
 
+const WAYPOINTS: [char; 6] = ['r', 'o', 'y', 'g', 'b', 'v'];
+
+
 fn main() {
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/input.txt");
     let input = fs::read_to_string(path).unwrap_or_else(|e| panic!("cannot read {path}: {e}"));
@@ -9,7 +12,6 @@ fn main() {
 }
 
 fn part1(input: &str) -> u64 {
-    const WAYPOINTS: [char; 6] = ['r', 'o', 'y', 'g', 'b', 'v'];
     let mut steps = 0_u64;
     let mut pos = 0;
     for c in input.chars() {
@@ -21,12 +23,11 @@ fn part1(input: &str) -> u64 {
             }
         }
     }
-    println!("{} steps for {}", steps, input);
+    dbg!(steps, input);
     steps
 }
 
 fn part2(input: &str) -> u64 {
-    const WAYPOINTS: [char; 6] = ['r', 'o', 'y', 'g', 'b', 'v'];
     let mut steps = 1_i64;
     let mut next_inital_step: i64 = 5;
     for step in (1..=6).rev() {
@@ -39,9 +40,9 @@ fn part2(input: &str) -> u64 {
             next_inital_step = 5;
             steps += 6 * (count as i64 - 1);
         }
-        println!("{} steps for {} x {}", steps, WAYPOINTS[pos], count);
+        dbg!(steps, WAYPOINTS[pos], count);
     }
-    println!("{} total steps for {}", steps, input);
+    dbg!(steps, input);
     steps as u64
 }
 
