@@ -9,65 +9,25 @@ fn main() {
     println!("Part 2: {}", part2(&input));
 }
 
+/// The distinct numbers, from least to most frequent.
+fn by_frequency(input: &str) -> Vec<u64> {
+    let mut counts: HashMap<u64, u32> = HashMap::new();
+    for line in input.lines() {
+        let number = line.parse().expect("each line should be a number");
+        *counts.entry(number).or_default() += 1;
+    }
+
+    let mut numbers: Vec<u64> = counts.keys().copied().collect();
+    numbers.sort_by_key(|n| (counts[n], *n));
+    numbers
+}
+
 fn part1(input: &str) -> u64 {
-    let lines: Vec<&str> = input.split("\n").collect();
-    println!("{:?}", lines);
-    let numbers: Vec<u32> = lines.iter().map(|s | s.parse::<u32>().unwrap()).collect();
-    let mut counts = HashMap::new();
-    for number in numbers {
-        if counts.contains_key(&number) {
-            *counts.get_mut(&number).unwrap() += 1;
-        } else {
-            counts.insert(number, 1);
-        }
-    }
-    let mut top3 = vec![0_u32; 3];
-    for (_number, count) in &counts {
-        if *count>top3[0] {
-            top3[0]=*count;
-            top3.sort();
-        }
-    }
-    println!("{:?}", top3);
-    let mut result:u64=1;
-    for (number,count) in &counts {
-        if top3.contains(&count) {
-            result *= *number as u64;
-            println!("{}",number);
-        }
-    }
-    result
-  
+    by_frequency(input).iter().rev().take(3).product()
 }
 
 fn part2(input: &str) -> u64 {
-    let lines: Vec<&str> = input.split("\n").collect();
-
-    let numbers: Vec<u32> = lines.iter().map(|s | s.parse::<u32>().unwrap()).collect();
-    let mut counts = HashMap::new();
-    for number in numbers {
-        if counts.contains_key(&number) {
-            *counts.get_mut(&number).unwrap() += 1;
-        } else {
-            counts.insert(number, 1);
-        }
-    }
-    let mut top3 = vec![999999999_u32; 3];
-    for (_number, count) in &counts {
-        if *count<top3[2] {
-            top3[2]=*count;
-            top3.sort();
-        }
-    }
-    println!("{:?}", top3);
-    let mut result:u64=1;
-    for (number,count) in &counts {
-        if top3.contains(&count) {
-            result *= *number as u64;
-            println!("{}",number);
-        }
-    }
-    result
+    by_frequency(input).iter().take(3).product()
 }
 
 #[cfg(test)]
