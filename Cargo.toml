@@ -1,0 +1,7 @@
+[workspace]
+resolver = "3"
+members = ["day*"]
+
+# Some puzzles are compute-heavy; keep overflow checks on even in release.
+[profile.release]
+overflow-checks = true
