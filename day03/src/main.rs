@@ -60,9 +60,6 @@ fn part2(input: &str) -> u64 {
                     if !maze[x2][y2] {
                         continue;
                     }
-                    if !(x2 >= x && y2 >= y) {
-                        continue;
-                    }
                     let dx = x2 - x;
                     let dy = y2 - y;
 
