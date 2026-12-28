@@ -8,12 +8,16 @@ fn main() {
     println!("Part 2: {}", part2(&input));
 }
 
+
+fn parse(input: &str) -> Vec<Vec<bool>> {
+    input
+        .lines()
+        .map(|line| line.chars().map(|c| c == '#').collect())
+        .collect()
+}
+
 fn part1(input: &str) -> u64 {
-    let mut maze = vec![vec![false; 0]; 0];
-    let lines = input.lines();
-    for line in lines {
-        maze.push(line.chars().map(|c| c == '#').collect())
-    }
+    let maze = parse(input);
     // dbg!(&maze);
     let maxx = maze.len();
     let maxy = maze[0].len();
@@ -39,11 +43,7 @@ fn part1(input: &str) -> u64 {
 }
 
 fn part2(input: &str) -> u64 {
-    let mut maze = vec![vec![false; 0]; 0];
-    let lines = input.lines();
-    for line in lines {
-        maze.push(line.chars().map(|c| c == '#').collect())
-    }
+    let maze = parse(input);
     // dbg!(&maze);
     let maxx = maze.len();
     let maxy = maze[0].len();
