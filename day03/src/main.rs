@@ -8,7 +8,6 @@ fn main() {
     println!("Part 2: {}", part2(&input));
 }
 
-
 fn parse(input: &str) -> Vec<Vec<bool>> {
     input
         .lines()
@@ -25,15 +24,17 @@ fn part1(input: &str) -> u64 {
     let mut count = 0_u64;
     for x in 0..maxx - 1 {
         for y in 0..maxy - 1 {
-            if maze[x][y] {
-                for x2 in x + 1..maxx {
-                    if maze[x2][y] {
-                        let y2 = y + x2 - x;
-                        // dbg!(x, y, x2, y2);
-                        if y2 < maxy && maze[x][y2] && maze[x2][y2] {
-                            count += 1
-                        }
-                    }
+            if !maze[x][y] {
+                continue;
+            }
+            for x2 in x + 1..maxx {
+                if !maze[x2][y] {
+                    continue;
+                }
+                let y2 = y + x2 - x;
+                // dbg!(x, y, x2, y2);
+                if y2 < maxy && maze[x][y2] && maze[x2][y2] {
+                    count += 1
                 }
             }
         }
@@ -51,24 +52,29 @@ fn part2(input: &str) -> u64 {
     let mut count = 0_u64;
     for x in 0..maxx - 1 {
         for y in 0..maxy - 1 {
-            if maze[x][y] {
-                for x2 in x + 1..maxx {
-                    for y2 in y..maxy {
-                        if maze[x2][y2] {
-                            if x2 >= x && y2 >= y {
-                                let dx = x2 - x;
-                                let dy = y2 - y;
-                                if y + dx + dy < maxy && x >= dy {
-                                    let x3 = x - dy;
-                                    let y3 = y + dx;
-                                    let x4 = x + dx - dy;
-                                    let y4 = y + dx + dy;
-                                    if maze[x3][y3] && maze[x4][y4] {
-                                        count += 1;
-                                    }
-                                }
-                            }
-                        }
+            if !maze[x][y] {
+                continue;
+            }
+            for x2 in x + 1..maxx {
+                for y2 in y..maxy {
+                    if !maze[x2][y2] {
+                        continue;
+                    }
+                    if !(x2 >= x && y2 >= y) {
+                        continue;
+                    }
+                    let dx = x2 - x;
+                    let dy = y2 - y;
+
+                    if !(y + dx + dy < maxy && x >= dy) {
+                        continue;
+                    }
+                    let x3 = x - dy;
+                    let y3 = y + dx;
+                    let x4 = x + dx - dy;
+                    let y4 = y + dx + dy;
+                    if maze[x3][y3] && maze[x4][y4] {
+                        count += 1;
                     }
                 }
             }
