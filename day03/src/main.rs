@@ -18,22 +18,22 @@ fn parse(input: &str) -> Vec<Vec<bool>> {
 fn part1(input: &str) -> u64 {
     let maze = parse(input);
     // dbg!(&maze);
-    let maxx = maze.len();
-    let maxy = maze[0].len();
-    dbg!(maxx, maxy);
+    let max_row = maze.len();
+    let max_col = maze[0].len();
+    dbg!(max_row, max_col);
     let mut count = 0_u64;
-    for x in 0..maxx - 1 {
-        for y in 0..maxy - 1 {
-            if !maze[x][y] {
+    for row in 0..max_row - 1 {
+        for col in 0..max_col - 1 {
+            if !maze[row][col] {
                 continue;
             }
-            for x2 in x + 1..maxx {
-                if !maze[x2][y] {
+            for row2 in row + 1..max_row {
+                if !maze[row2][col] {
                     continue;
                 }
-                let y2 = y + x2 - x;
-                // dbg!(x, y, x2, y2);
-                if y2 < maxy && maze[x][y2] && maze[x2][y2] {
+                let col2 = col + row2 - row;
+                // dbg!(row, col, row2, col2);
+                if col2 < max_col && maze[row][col2] && maze[row2][col2] {
                     count += 1
                 }
             }
@@ -46,30 +46,30 @@ fn part1(input: &str) -> u64 {
 fn part2(input: &str) -> u64 {
     let maze = parse(input);
     // dbg!(&maze);
-    let maxx = maze.len();
-    let maxy = maze[0].len();
-    dbg!(maxx, maxy);
+    let max_row = maze.len();
+    let max_col = maze[0].len();
+    dbg!(max_row, max_col);
     let mut count = 0_u64;
-    for x in 0..maxx - 1 {
-        for y in 0..maxy - 1 {
-            if !maze[x][y] {
+    for row in 0..max_row - 1 {
+        for col in 0..max_col - 1 {
+            if !maze[row][col] {
                 continue;
             }
-            for x2 in x + 1..maxx {
-                for y2 in y..maxy {
-                    if !maze[x2][y2] {
+            for row2 in row + 1..max_row {
+                for col2 in col..max_col {
+                    if !maze[row2][col2] {
                         continue;
                     }
-                    let dx = x2 - x;
-                    let dy = y2 - y;
+                    let dx = row2 - row;
+                    let dy = col2 - col;
 
-                    if !(y + dx + dy < maxy && x >= dy) {
+                    if !(col + dx + dy < max_col && row >= dy) {
                         continue;
                     }
-                    let x3 = x - dy;
-                    let y3 = y + dx;
-                    let x4 = x + dx - dy;
-                    let y4 = y + dx + dy;
+                    let x3 = row - dy;
+                    let y3 = col + dx;
+                    let x4 = row + dx - dy;
+                    let y4 = col + dx + dy;
                     if maze[x3][y3] && maze[x4][y4] {
                         count += 1;
                     }
