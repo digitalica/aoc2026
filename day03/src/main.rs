@@ -1,5 +1,38 @@
 use std::fs;
 
+struct Grid {
+    cells: Vec<Vec<bool>>,
+}
+
+impl Grid {
+    /// False for anything outside the grid, including negative positions.
+    fn is_set(&self, row: i32, col: i32) -> bool {
+        if row < 0 || row >= self.cells.len() as i32 {
+            return false;
+        }
+        if col < 0 || col >= self.cells[0].len() as i32 {
+            return false;
+        }
+        self.cells[row as usize][col as usize]
+    }
+
+    fn rows(&self) -> i32 {
+        self.cells.len() as i32
+    }
+
+    fn cols(&self) -> i32 {
+        self.cells[0].len() as i32
+    }
+
+    fn parse(input: &str) -> Grid {
+        let cells = input
+            .lines()
+            .map(|line| line.chars().map(|c| c == '#').collect())
+            .collect();
+        Grid { cells }
+    }
+}
+
 fn main() {
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/input.txt");
     let input = fs::read_to_string(path).unwrap_or_else(|e| panic!("cannot read {path}: {e}"));
@@ -8,32 +41,25 @@ fn main() {
     println!("Part 2: {}", part2(&input));
 }
 
-fn parse(input: &str) -> Vec<Vec<bool>> {
-    input
-        .lines()
-        .map(|line| line.chars().map(|c| c == '#').collect())
-        .collect()
-}
-
 fn part1(input: &str) -> u64 {
-    let maze = parse(input);
+    let maze = Grid::parse(input);
     // dbg!(&maze);
-    let max_row = maze.len();
-    let max_col = maze[0].len();
+    let max_row = maze.rows();
+    let max_col = maze.cols();
     dbg!(max_row, max_col);
     let mut count = 0_u64;
     for row in 0..max_row - 1 {
         for col in 0..max_col - 1 {
-            if !maze[row][col] {
+            if !maze.is_set(row, col) {
                 continue;
             }
             for row2 in row + 1..max_row {
-                if !maze[row2][col] {
+                if !maze.is_set(row2, col) {
                     continue;
                 }
                 let col2 = col + row2 - row;
                 // dbg!(row, col, row2, col2);
-                if col2 < max_col && maze[row][col2] && maze[row2][col2] {
+                if maze.is_set(row, col2) && maze.is_set(row2, col2) {
                     count += 1
                 }
             }
@@ -44,33 +70,33 @@ fn part1(input: &str) -> u64 {
 }
 
 fn part2(input: &str) -> u64 {
-    let maze = parse(input);
+    let maze = Grid::parse(input);
     // dbg!(&maze);
-    let max_row = maze.len();
-    let max_col = maze[0].len();
+    let max_row = maze.rows();
+    let max_col = maze.cols();
     dbg!(max_row, max_col);
     let mut count = 0_u64;
     for row in 0..max_row - 1 {
         for col in 0..max_col - 1 {
-            if !maze[row][col] {
+            if !maze.is_set(row, col) {
                 continue;
             }
             for row2 in row + 1..max_row {
                 for col2 in col..max_col {
-                    if !maze[row2][col2] {
+                    if !maze.is_set(row2, col2) {
                         continue;
                     }
-                    let dx = row2 - row;
-                    let dy = col2 - col;
+                    let drow = row2 - row;
+                    let dcol = col2 - col;
 
-                    if !(col + dx + dy < max_col && row >= dy) {
+                    if !(col + drow + dcol < max_col && row >= dcol) {
                         continue;
                     }
-                    let x3 = row - dy;
-                    let y3 = col + dx;
-                    let x4 = row + dx - dy;
-                    let y4 = col + dx + dy;
-                    if maze[x3][y3] && maze[x4][y4] {
+                    let row3 = row - dcol;
+                    let col3 = col + drow;
+                    let row4 = row + drow - dcol;
+                    let col4 = col + drow + dcol;
+                    if maze.is_set(row3, col3) && maze.is_set(row4, col4) {
                         count += 1;
                     }
                 }
