@@ -152,7 +152,6 @@ fn part1(input: &str) -> u64 {
         a: None,
         b: None,
     });
-    let nr = commands.len();
     let mut seen: HashSet<u32> = HashSet::new();
     for c1 in &commands {
         for c2 in &commands {
@@ -167,7 +166,19 @@ fn part1(input: &str) -> u64 {
 }
 
 fn part2(input: &str) -> u64 {
-    todo!("part 2")
+    let commands = parse(input);
+    let mut seen: HashSet<u32> = HashSet::from([0]);
+    let mut to_test: Vec<u32> = vec![0];
+    while let Some(val) = to_test.pop() {
+        for c in &commands {
+            let r = execute(val.to_string(), c).parse::<u32>().unwrap();
+            if r <= 9999 && seen.insert(r) {
+                to_test.push(r);
+            }
+        }
+    }
+
+    seen.iter().map(|&x| u64::from(x)).sum()
 }
 
 #[cfg(test)]
@@ -191,7 +202,6 @@ mod tests {
         };
         assert_eq!(execute(val, &cmd), "2");
     }
-
 
     #[test]
     fn ex_mul() {
@@ -218,7 +228,6 @@ mod tests {
         assert_eq!(execute(val, &cmd), "12");
     }
 
-
     #[test]
     fn ex_div() {
         let val = String::from("12");
@@ -243,7 +252,6 @@ mod tests {
         };
         assert_eq!(execute(val, &cmd), "3");
     }
-
 
     #[test]
     fn ex_mov() {
@@ -295,7 +303,6 @@ mod tests {
         assert_eq!(execute(val, &cmd), "255");
     }
 
-
     #[test]
     fn ex_bksp() {
         let val = String::from("0");
@@ -314,8 +321,6 @@ mod tests {
         assert_eq!(execute(val, &cmd), "123");
     }
 
-
-
     // Paste the example from the puzzle text here.
     const EXAMPLE: &str = "[9] [*9] [/2] [1->9] [oct] [bksp]";
 
@@ -326,6 +331,6 @@ mod tests {
 
     #[test]
     fn part2_example() {
-        // assert_eq!(part2(EXAMPLE), 0);
+        assert_eq!(part2(EXAMPLE), 35332647);
     }
 }
