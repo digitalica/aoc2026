@@ -60,55 +60,38 @@ fn parse(input: &str) -> Vec<Action> {
     result
 }
 
-fn execute(val: String, action: &Action) -> String {
+fn execute(val: u32, action: &Action) -> u32 {
     match action {
-        Action::Nop => {
-            val
-        }
+        Action::Nop => val,
         Action::Press(a) => {
-            if val == "0" {
-                a.to_string()
+            if val == 0 {
+                *a
             } else {
-                val + &a.to_string()
+                val * 10 + a
             }
         }
-        Action::Mul(a) => {
-            let v = val.parse::<u32>().unwrap();
-            let r = v * a;
-            r.to_string()
-        }
-        Action::Div(a) => {
-            let v = val.parse::<u32>().unwrap();
-            let r = v / a;
-            r.to_string()
-        }
-        Action::Mov{from: a, to: b} => {
+        Action::Mul(a) => val * a,
+        Action::Div(a) => val / a,
+        Action::Mov { from: a, to: b } => {
             let a = a.to_string();
             let b = b.to_string();
-            val.replace(&a, &b)
+            val.to_string().replace(&a, &b).parse::<u32>().unwrap()
         }
         Action::Bksp => {
+            let mut val = val.to_string();
             if val.len() == 1 {
-                String::from("0")
+                0_u32
             } else {
-                let mut res = val;
-                res.pop();
-                res
+                val.pop();
+                val.parse::<u32>().unwrap()
             }
         }
-        Action::Oct => {
-            let n = val.parse::<u32>().unwrap();
-            format!("{n:o}")
-        }
+        Action::Oct => format!("{val:o}").parse::<u32>().unwrap(),
     }
 }
 
 fn execute3(c1: &Action, c2: &Action, c3: &Action) -> u32 {
-    let mut val = String::from("0");
-    val = execute(val, c1);
-    val = execute(val, c2);
-    val = execute(val, c3);
-    val.parse::<u32>().unwrap()
+    execute(execute(execute(0, c1), c2), c3)
 }
 
 fn part1(input: &str) -> u64 {
@@ -135,7 +118,7 @@ fn part2(input: &str) -> u64 {
     let mut to_test: Vec<u32> = vec![0];
     while let Some(val) = to_test.pop() {
         for c in &commands {
-            let r = execute(val.to_string(), c).parse::<u32>().unwrap();
+            let r = execute(val, c);
             if r <= 9999 && seen.insert(r) {
                 to_test.push(r);
             }
@@ -151,77 +134,60 @@ mod tests {
 
     #[test]
     fn ex_press() {
-        let val = String::from("3");
         let cmd = Action::Press(2);
-        assert_eq!(execute(val, &cmd), "32");
-        let val = String::from("0");
+        assert_eq!(execute(3, &cmd), 32);
         let cmd = Action::Press(2);
-        assert_eq!(execute(val, &cmd), "2");
+        assert_eq!(execute(0, &cmd), 2);
     }
 
     #[test]
     fn ex_mul() {
-        let val = String::from("3");
         let cmd = Action::Mul(2);
-        assert_eq!(execute(val, &cmd), "6");
-        let val = String::from("0");
+        assert_eq!(execute(3, &cmd), 6);
         let cmd = Action::Mul(3);
-        assert_eq!(execute(val, &cmd), "0");
-        let val = String::from("4");
+        assert_eq!(execute(0, &cmd), 0);
         let cmd = Action::Mul(3);
-        assert_eq!(execute(val, &cmd), "12");
+        assert_eq!(execute(4, &cmd), 12);
     }
 
     #[test]
     fn ex_div() {
-        let val = String::from("12");
         let cmd = Action::Div(2);
-        assert_eq!(execute(val, &cmd), "6");
-        let val = String::from("0");
+        assert_eq!(execute(12, &cmd), 6);
         let cmd = Action::Div(3);
-        assert_eq!(execute(val, &cmd), "0");
-        let val = String::from("10");
+        assert_eq!(execute(0, &cmd), 0);
         let cmd = Action::Div(3);
-        assert_eq!(execute(val, &cmd), "3");
+        assert_eq!(execute(10, &cmd), 3);
     }
 
     #[test]
     fn ex_mov() {
-        let val = String::from("12");
-        let cmd = Action::Mov{from:2, to: 4};
-        assert_eq!(execute(val, &cmd), "14");
-        let val = String::from("76237");
-        let cmd = Action::Mov{from:7, to: 2};
-        assert_eq!(execute(val, &cmd), "26232");
-        let val = String::from("0");
-        let cmd = Action::Mov{from:3, to: 6};
-        assert_eq!(execute(val, &cmd), "0");
+        let cmd = Action::Mov { from: 2, to: 4 };
+        assert_eq!(execute(12, &cmd), 14);
+        let cmd = Action::Mov { from: 7, to: 2 };
+        assert_eq!(execute(76237, &cmd), 26232);
+        let cmd = Action::Mov { from: 3, to: 6 };
+        assert_eq!(execute(0, &cmd), 0);
     }
 
     #[test]
     fn ex_oct() {
-        let val = String::from("12");
         let cmd = Action::Oct;
-        assert_eq!(execute(val, &cmd), "14");
-        let val = String::from("123");
+        assert_eq!(execute(12, &cmd), 14);
         let cmd = Action::Oct;
-        assert_eq!(execute(val, &cmd), "173");
-        let val = String::from("173");
+        assert_eq!(execute(123, &cmd), 173);
         let cmd = Action::Oct;
-        assert_eq!(execute(val, &cmd), "255");
+        assert_eq!(execute(173, &cmd), 255);
     }
 
     #[test]
     fn ex_bksp() {
-        let val = String::from("0");
         let cmd = Action::Bksp;
-        assert_eq!(execute(val, &cmd), "0");
-        let val = String::from("2");
+        assert_eq!(execute(0, &cmd), 0);
         let cmd = Action::Bksp;
-        assert_eq!(execute(val, &cmd), "0");
-        let val = String::from("1234");
+        assert_eq!(execute(2, &cmd), 0);
         let cmd = Action::Bksp;
-        assert_eq!(execute(val, &cmd), "123");
+        assert_eq!(execute(1234, &cmd), 123);
     }
 
     // Paste the example from the puzzle text here.
