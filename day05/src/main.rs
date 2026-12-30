@@ -89,7 +89,7 @@ fn execute(val: String, action: &Action) -> String {
         }
         Action::Bksp => {
             if val.len() == 1 {
-                val
+                String::from("0")
             } else {
                 let mut res = val;
                 res.pop();
@@ -214,6 +214,9 @@ mod tests {
     #[test]
     fn ex_bksp() {
         let val = String::from("0");
+        let cmd = Action::Bksp;
+        assert_eq!(execute(val, &cmd), "0");
+        let val = String::from("2");
         let cmd = Action::Bksp;
         assert_eq!(execute(val, &cmd), "0");
         let val = String::from("1234");
