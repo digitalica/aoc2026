@@ -117,8 +117,8 @@ fn part2(input: &str) -> u64 {
     let mut seen: HashSet<u32> = HashSet::from([0]);
     let mut to_test: Vec<u32> = vec![0];
     while let Some(val) = to_test.pop() {
-        for c in &actions {
-            let r = execute(val, c);
+        for act in &actions {
+            let r = execute(val, act);
             if r <= 9999 && seen.insert(r) {
                 to_test.push(r);
             }
