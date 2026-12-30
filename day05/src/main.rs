@@ -95,14 +95,14 @@ fn execute3(c1: &Action, c2: &Action, c3: &Action) -> u32 {
 }
 
 fn part1(input: &str) -> u64 {
-    let mut commands = parse(input);
-    dbg!(&commands);
+    let mut actions = parse(input);
+    dbg!(&actions);
     // add nop, no action is an option too.
-    commands.push(Action::Nop);
+    actions.push(Action::Nop);
     let mut seen: HashSet<u32> = HashSet::new();
-    for a1 in &commands {
-        for a2 in &commands {
-            for a3 in &commands {
+    for a1 in &actions {
+        for a2 in &actions {
+            for a3 in &actions {
                 let res = execute3(a1, a2, a3);
                 dbg!(&a1, &a2, &a3, &res);
                 seen.insert(res);
@@ -113,11 +113,11 @@ fn part1(input: &str) -> u64 {
 }
 
 fn part2(input: &str) -> u64 {
-    let commands = parse(input);
+    let actions = parse(input);
     let mut seen: HashSet<u32> = HashSet::from([0]);
     let mut to_test: Vec<u32> = vec![0];
     while let Some(val) = to_test.pop() {
-        for c in &commands {
+        for c in &actions {
             let r = execute(val, c);
             if r <= 9999 && seen.insert(r) {
                 to_test.push(r);
@@ -134,60 +134,60 @@ mod tests {
 
     #[test]
     fn ex_press() {
-        let cmd = Action::Press(2);
-        assert_eq!(execute(3, &cmd), 32);
-        let cmd = Action::Press(2);
-        assert_eq!(execute(0, &cmd), 2);
+        let act = Action::Press(2);
+        assert_eq!(execute(3, &act), 32);
+        let act = Action::Press(2);
+        assert_eq!(execute(0, &act), 2);
     }
 
     #[test]
     fn ex_mul() {
-        let cmd = Action::Mul(2);
-        assert_eq!(execute(3, &cmd), 6);
-        let cmd = Action::Mul(3);
-        assert_eq!(execute(0, &cmd), 0);
-        let cmd = Action::Mul(3);
-        assert_eq!(execute(4, &cmd), 12);
+        let act = Action::Mul(2);
+        assert_eq!(execute(3, &act), 6);
+        let act = Action::Mul(3);
+        assert_eq!(execute(0, &act), 0);
+        let act = Action::Mul(3);
+        assert_eq!(execute(4, &act), 12);
     }
 
     #[test]
     fn ex_div() {
-        let cmd = Action::Div(2);
-        assert_eq!(execute(12, &cmd), 6);
-        let cmd = Action::Div(3);
-        assert_eq!(execute(0, &cmd), 0);
-        let cmd = Action::Div(3);
-        assert_eq!(execute(10, &cmd), 3);
+        let act = Action::Div(2);
+        assert_eq!(execute(12, &act), 6);
+        let act = Action::Div(3);
+        assert_eq!(execute(0, &act), 0);
+        let act = Action::Div(3);
+        assert_eq!(execute(10, &act), 3);
     }
 
     #[test]
     fn ex_mov() {
-        let cmd = Action::Mov { from: 2, to: 4 };
-        assert_eq!(execute(12, &cmd), 14);
-        let cmd = Action::Mov { from: 7, to: 2 };
-        assert_eq!(execute(76237, &cmd), 26232);
-        let cmd = Action::Mov { from: 3, to: 6 };
-        assert_eq!(execute(0, &cmd), 0);
+        let act = Action::Mov { from: 2, to: 4 };
+        assert_eq!(execute(12, &act), 14);
+        let act = Action::Mov { from: 7, to: 2 };
+        assert_eq!(execute(76237, &act), 26232);
+        let act = Action::Mov { from: 3, to: 6 };
+        assert_eq!(execute(0, &act), 0);
     }
 
     #[test]
     fn ex_oct() {
-        let cmd = Action::Oct;
-        assert_eq!(execute(12, &cmd), 14);
-        let cmd = Action::Oct;
-        assert_eq!(execute(123, &cmd), 173);
-        let cmd = Action::Oct;
-        assert_eq!(execute(173, &cmd), 255);
+        let act = Action::Oct;
+        assert_eq!(execute(12, &act), 14);
+        let act = Action::Oct;
+        assert_eq!(execute(123, &act), 173);
+        let act = Action::Oct;
+        assert_eq!(execute(173, &act), 255);
     }
 
     #[test]
     fn ex_bksp() {
-        let cmd = Action::Bksp;
-        assert_eq!(execute(0, &cmd), 0);
-        let cmd = Action::Bksp;
-        assert_eq!(execute(2, &cmd), 0);
-        let cmd = Action::Bksp;
-        assert_eq!(execute(1234, &cmd), 123);
+        let act = Action::Bksp;
+        assert_eq!(execute(0, &act), 0);
+        let act = Action::Bksp;
+        assert_eq!(execute(2, &act), 0);
+        let act = Action::Bksp;
+        assert_eq!(execute(1234, &act), 123);
     }
 
     // Paste the example from the puzzle text here.
