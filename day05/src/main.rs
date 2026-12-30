@@ -4,19 +4,12 @@ use std::fs;
 #[derive(Debug)]
 enum Action {
     Nop,
-    Press,
-    Mul,
-    Div,
-    Mov,
+    Press(u32),
+    Mul(u32),
+    Div(u32),
+    Mov { from: u32, to: u32 },
     Oct,
     Bksp,
-}
-
-#[derive(Debug)]
-struct Cmd {
-    action: Action,
-    a: Option<u32>,
-    b: Option<u32>,
 }
 
 fn main() {
@@ -27,7 +20,7 @@ fn main() {
     println!("Part 2: {}", part2(&input));
 }
 
-fn parse(input: &str) -> Vec<Cmd> {
+fn parse(input: &str) -> Vec<Action> {
     let parts: Vec<String> = input
         .split_whitespace()
         .map(|p| p.replace(['[', ']'], ""))
@@ -35,51 +28,30 @@ fn parse(input: &str) -> Vec<Cmd> {
     let mut result = Vec::new();
     for part in parts {
         if part == "bksp" {
-            result.push(Cmd {
-                action: Action::Bksp,
-                a: None,
-                b: None,
-            });
+            result.push(Action::Bksp);
             continue;
         }
         if part == "oct" {
-            result.push(Cmd {
-                action: Action::Oct,
-                a: None,
-                b: None,
-            });
+            result.push(Action::Oct);
             continue;
         }
         if part.len() == 1 {
-            result.push(Cmd {
-                action: Action::Press,
-                a: Some(part.parse::<u32>().unwrap()),
-                b: None,
-            });
+            result.push(Action::Press(part.parse::<u32>().unwrap()));
             continue;
         }
         let partchars: Vec<char> = part.chars().collect();
         if partchars[0] == '*' {
-            result.push(Cmd {
-                action: Action::Mul,
-                a: Some(partchars[1].to_digit(10).unwrap()),
-                b: None,
-            });
+            result.push(Action::Mul(partchars[1].to_digit(10).unwrap()));
             continue;
         }
         if partchars[0] == '/' {
-            result.push(Cmd {
-                action: Action::Div,
-                a: Some(partchars[1].to_digit(10).unwrap()),
-                b: None,
-            });
+            result.push(Action::Div(partchars[1].to_digit(10).unwrap()));
             continue;
         }
         if partchars[1] == '-' && partchars[2] == '>' {
-            result.push(Cmd {
-                action: Action::Mov,
-                a: Some(partchars[0].to_digit(10).unwrap()),
-                b: Some(partchars[3].to_digit(10).unwrap()),
+            result.push(Action::Mov {
+                from: partchars[0].to_digit(10).unwrap(),
+                to: partchars[3].to_digit(10).unwrap(),
             });
             continue;
         }
@@ -88,54 +60,50 @@ fn parse(input: &str) -> Vec<Cmd> {
     result
 }
 
-fn execute(val: String, c: &Cmd) -> String {
-    let action = &c.action;
+fn execute(val: String, action: &Action) -> String {
     match action {
         Action::Nop => {
-            return val;
+            val
         }
-        Action::Press => {
-            let a = c.a.expect("missing field a").to_string();
+        Action::Press(a) => {
             if val == "0" {
-                return a;
+                a.to_string()
             } else {
-                return val + &a;
+                val + &a.to_string()
             }
         }
-        Action::Mul => {
+        Action::Mul(a) => {
             let v = val.parse::<u32>().unwrap();
-            let a = c.a.expect("missing field a");
             let r = v * a;
-            return r.to_string();
+            r.to_string()
         }
-        Action::Div => {
+        Action::Div(a) => {
             let v = val.parse::<u32>().unwrap();
-            let a = c.a.expect("missing field a");
             let r = v / a;
-            return r.to_string();
+            r.to_string()
         }
-        Action::Mov => {
-            let a = c.a.expect("missing field a").to_string();
-            let b = c.b.expect("missing field b").to_string();
-            return val.replace(&a, &b);
+        Action::Mov{from: a, to: b} => {
+            let a = a.to_string();
+            let b = b.to_string();
+            val.replace(&a, &b)
         }
         Action::Bksp => {
             if val.len() == 1 {
-                return val;
+                val
             } else {
                 let mut res = val;
                 res.pop();
-                return res;
+                res
             }
         }
         Action::Oct => {
             let n = val.parse::<u32>().unwrap();
-            return format!("{n:o}");
+            format!("{n:o}")
         }
     }
 }
 
-fn execute3(c1: &Cmd, c2: &Cmd, c3: &Cmd) -> u32 {
+fn execute3(c1: &Action, c2: &Action, c3: &Action) -> u32 {
     let mut val = String::from("0");
     val = execute(val, c1);
     val = execute(val, c2);
@@ -147,17 +115,13 @@ fn part1(input: &str) -> u64 {
     let mut commands = parse(input);
     dbg!(&commands);
     // add nop, no action is an option too.
-    commands.push(Cmd {
-        action: Action::Nop,
-        a: None,
-        b: None,
-    });
+    commands.push(Action::Nop);
     let mut seen: HashSet<u32> = HashSet::new();
-    for c1 in &commands {
-        for c2 in &commands {
-            for c3 in &commands {
-                let res = execute3(&c1, &c2, &c3);
-                dbg!(&c1, &c2, &c3, &res);
+    for a1 in &commands {
+        for a2 in &commands {
+            for a3 in &commands {
+                let res = execute3(a1, a2, a3);
+                dbg!(&a1, &a2, &a3, &res);
                 seen.insert(res);
             }
         }
@@ -188,136 +152,72 @@ mod tests {
     #[test]
     fn ex_press() {
         let val = String::from("3");
-        let cmd = Cmd {
-            action: Action::Press,
-            a: Some(2),
-            b: None,
-        };
+        let cmd = Action::Press(2);
         assert_eq!(execute(val, &cmd), "32");
         let val = String::from("0");
-        let cmd = Cmd {
-            action: Action::Press,
-            a: Some(2),
-            b: None,
-        };
+        let cmd = Action::Press(2);
         assert_eq!(execute(val, &cmd), "2");
     }
 
     #[test]
     fn ex_mul() {
         let val = String::from("3");
-        let cmd = Cmd {
-            action: Action::Mul,
-            a: Some(2),
-            b: None,
-        };
+        let cmd = Action::Mul(2);
         assert_eq!(execute(val, &cmd), "6");
         let val = String::from("0");
-        let cmd = Cmd {
-            action: Action::Mul,
-            a: Some(3),
-            b: None,
-        };
+        let cmd = Action::Mul(3);
         assert_eq!(execute(val, &cmd), "0");
         let val = String::from("4");
-        let cmd = Cmd {
-            action: Action::Mul,
-            a: Some(3),
-            b: None,
-        };
+        let cmd = Action::Mul(3);
         assert_eq!(execute(val, &cmd), "12");
     }
 
     #[test]
     fn ex_div() {
         let val = String::from("12");
-        let cmd = Cmd {
-            action: Action::Div,
-            a: Some(2),
-            b: None,
-        };
+        let cmd = Action::Div(2);
         assert_eq!(execute(val, &cmd), "6");
         let val = String::from("0");
-        let cmd = Cmd {
-            action: Action::Div,
-            a: Some(3),
-            b: None,
-        };
+        let cmd = Action::Div(3);
         assert_eq!(execute(val, &cmd), "0");
         let val = String::from("10");
-        let cmd = Cmd {
-            action: Action::Div,
-            a: Some(3),
-            b: None,
-        };
+        let cmd = Action::Div(3);
         assert_eq!(execute(val, &cmd), "3");
     }
 
     #[test]
     fn ex_mov() {
         let val = String::from("12");
-        let cmd = Cmd {
-            action: Action::Mov,
-            a: Some(2),
-            b: Some(4),
-        };
+        let cmd = Action::Mov{from:2, to: 4};
         assert_eq!(execute(val, &cmd), "14");
         let val = String::from("76237");
-        let cmd = Cmd {
-            action: Action::Mov,
-            a: Some(7),
-            b: Some(2),
-        };
+        let cmd = Action::Mov{from:7, to: 2};
         assert_eq!(execute(val, &cmd), "26232");
         let val = String::from("0");
-        let cmd = Cmd {
-            action: Action::Mov,
-            a: Some(3),
-            b: Some(6),
-        };
+        let cmd = Action::Mov{from:3, to: 6};
         assert_eq!(execute(val, &cmd), "0");
     }
 
     #[test]
     fn ex_oct() {
         let val = String::from("12");
-        let cmd = Cmd {
-            action: Action::Oct,
-            a: None,
-            b: None,
-        };
+        let cmd = Action::Oct;
         assert_eq!(execute(val, &cmd), "14");
         let val = String::from("123");
-        let cmd = Cmd {
-            action: Action::Oct,
-            a: None,
-            b: None,
-        };
+        let cmd = Action::Oct;
         assert_eq!(execute(val, &cmd), "173");
         let val = String::from("173");
-        let cmd = Cmd {
-            action: Action::Oct,
-            a: None,
-            b: None,
-        };
+        let cmd = Action::Oct;
         assert_eq!(execute(val, &cmd), "255");
     }
 
     #[test]
     fn ex_bksp() {
         let val = String::from("0");
-        let cmd = Cmd {
-            action: Action::Bksp,
-            a: None,
-            b: None,
-        };
+        let cmd = Action::Bksp;
         assert_eq!(execute(val, &cmd), "0");
         let val = String::from("1234");
-        let cmd = Cmd {
-            action: Action::Bksp,
-            a: None,
-            b: None,
-        };
+        let cmd = Action::Bksp;
         assert_eq!(execute(val, &cmd), "123");
     }
 
