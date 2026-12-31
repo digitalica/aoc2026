@@ -151,7 +151,37 @@ fn part2(input: &str) -> (i32, i32) {
     dbg!(min_y, max_y);
     let s = positions.len();
     dbg!(s);
+    draw(&positions);
     *positions.get(&"SHOVEL".to_string()).unwrap()
+}
+
+/// Draws all positions to target/day07.svg. Open it in a browser, hover over a dot for its name.
+fn draw(positions: &HashMap<String, (i32, i32)>) {
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../target/day07.svg");
+    let margin = 100;
+    let min_x = positions.values().map(|p| p.0).min().unwrap() - margin;
+    let max_x = positions.values().map(|p| p.0).max().unwrap() + margin;
+    let min_y = positions.values().map(|p| p.1).min().unwrap() - margin;
+    let max_y = positions.values().map(|p| p.1).max().unwrap() + margin;
+    let (width, height) = (max_x - min_x, max_y - min_y);
+
+    let mut svg = format!(
+        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='{min_x} {min_y} {width} {height}'>\n\
+         <rect x='{min_x}' y='{min_y}' width='{width}' height='{height}' fill='white'/>\n"
+    );
+    for (name, (x, y)) in positions {
+        let (color, r) = if name == "SHOVEL" {
+            ("red", 30)
+        } else {
+            ("steelblue", 15)
+        };
+        svg += &format!(
+            "<circle cx='{x}' cy='{y}' r='{r}' fill='{color}'><title>{name} {x},{y}</title></circle>\n"
+        );
+    }
+    svg += "</svg>\n";
+    fs::write(path, svg).unwrap();
+    println!("grid drawn to {path}");
 }
 
 #[cfg(test)]
