@@ -29,7 +29,7 @@ fn main() {
     let input = fs::read_to_string(path).unwrap_or_else(|e| panic!("cannot read {path}: {e}"));
 
     println!("Part 1: {:?}", part1(&input)); // 19379, 10762 correct
-    println!("Part 2: {}", part2(&input));
+    println!("Part 2: {:?}", part2(&input));
 }
 
 fn parse(input: &str) -> Vec<PosInfo> {
@@ -69,8 +69,8 @@ fn parse(input: &str) -> Vec<PosInfo> {
     infos
 }
 
-fn part1(input: &str) -> (i32, i32) {
-    let infos = parse(input);
+
+fn place(infos: Vec<PosInfo>) -> HashMap<String, (i32,i32)> {
     let mut positions: HashMap<String, (i32, i32)> = HashMap::new();
     loop {
         let mut nothing_changed = true;
@@ -108,11 +108,29 @@ fn part1(input: &str) -> (i32, i32) {
             break;
         }
     }
+    positions
+}
+
+
+fn part1(input: &str) -> (i32, i32) {
+    let infos = parse(input);
+    let positions = place(infos);
     *positions.get(&"SHOVEL".to_string()).unwrap()
 }
 
-fn part2(input: &str) -> u64 {
-    todo!("part 2")
+fn part2(input: &str) -> (i32, i32) {
+    let infos = parse(input);
+    let positions = place(infos);
+    let mut avg_x = 0_i64;
+    let mut avg_y = 0_i64;
+    for (name,pos) in &positions {
+        avg_x += pos.0 as i64;
+        avg_y += pos.1 as i64;
+    }
+    let c = positions.len() as i64;
+    avg_x /= c;
+    avg_y /= c;
+    (avg_x as i32, avg_y as i32)
 }
 
 #[cfg(test)]
