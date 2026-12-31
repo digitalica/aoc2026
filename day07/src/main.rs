@@ -1,0 +1,171 @@
+use std::{collections::HashMap, fs};
+
+use regex::Regex;
+
+use crate::PosInfo::Relative;
+
+#[derive(Debug, PartialEq)]
+enum PosInfo {
+    Fixed {
+        n: String,
+        x: i32,
+        y: i32,
+    },
+    Between {
+        n: String,
+        a: String,
+        b: String,
+    },
+    Relative {
+        n: String,
+        dx: i32,
+        dy: i32,
+        b: String,
+    },
+}
+
+fn main() {
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/input.txt");
+    let input = fs::read_to_string(path).unwrap_or_else(|e| panic!("cannot read {path}: {e}"));
+
+    println!("Part 1: {:?}", part1(&input)); // 19379, 10762 correct
+    println!("Part 2: {}", part2(&input));
+}
+
+fn parse(input: &str) -> Vec<PosInfo> {
+    let re_fixed = Regex::new(r"(\w+) is at (\d+),(\d+)").unwrap();
+    let re_between = Regex::new(r"(\w+) is between (\w+) and (\w+)").unwrap();
+    let re_relative = Regex::new(r"(\w+) is ([+-]?\d+),([+-]?\d+) from (\w+)").unwrap();
+
+    let mut infos = Vec::<PosInfo>::new();
+    for line in input.lines() {
+        if let Some(caps) = re_fixed.captures(line) {
+            infos.push(PosInfo::Fixed {
+                n: caps[1].to_string(),
+                x: caps[2].parse().unwrap(),
+                y: caps[3].parse().unwrap(),
+            });
+            continue;
+        }
+        if let Some(caps) = re_between.captures(line) {
+            infos.push(PosInfo::Between {
+                n: caps[1].to_string(),
+                a: caps[2].to_string(),
+                b: caps[3].to_string(),
+            });
+            continue;
+        }
+        if let Some(caps) = re_relative.captures(line) {
+            infos.push(PosInfo::Relative {
+                n: caps[1].to_string(),
+                dx: caps[2].parse().unwrap(),
+                dy: caps[3].parse().unwrap(),
+                b: caps[4].to_string(),
+            });
+            continue;
+        }
+        panic!("unknown line");
+    }
+    infos
+}
+
+fn part1(input: &str) -> (i32, i32) {
+    let infos = parse(input);
+    let mut positions: HashMap<String, (i32, i32)> = HashMap::new();
+    loop {
+        let mut nothing_changed = true;
+        for info in &infos {
+            match info {
+                PosInfo::Fixed { n, x, y } => {
+                    if !positions.contains_key(n) {
+                        positions.insert(n.clone(), (*x, *y));
+                        nothing_changed = false;
+                    }
+                }
+                PosInfo::Relative { n, dx, dy, b } => {
+                    if !positions.contains_key(n) {
+                        if let Some(&(x, y)) = positions.get(b) {
+                            positions.insert(n.clone(), (x + dx, y + dy));
+                            nothing_changed = false;
+                        }
+                    }
+                }
+                PosInfo::Between { n, a, b } => {
+                    if !positions.contains_key(n) {
+                        if let Some((xa, ya)) = positions.get(a) {
+                            if let Some((xb, yb)) = positions.get(b) {
+                                let x = (xa + xb) / 2;
+                                let y = (ya + yb) / 2;
+                                positions.insert(n.clone(), (x, y));
+                                nothing_changed = false;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if nothing_changed {
+            break;
+        }
+    }
+    *positions.get(&"SHOVEL".to_string()).unwrap()
+}
+
+fn part2(input: &str) -> u64 {
+    todo!("part 2")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // Paste the example from the puzzle text here.
+    const EXAMPLE: &str = "A is at 10606,13707
+B is +17,-161 from A
+C is -91,+60 from D
+E is at 10379,13888
+G is +0,-0 from H
+SHOVEL is between F and C
+F is at 9960,13817
+D is between E and B";
+
+    #[test]
+    fn part1_parse() {
+        let info = parse(EXAMPLE);
+        assert_eq!(
+            info[0],
+            PosInfo::Fixed {
+                n: "A".to_string(),
+                x: 10606,
+                y: 13707
+            }
+        );
+        assert_eq!(
+            info[1],
+            PosInfo::Relative {
+                n: "B".to_string(),
+                dx: 17,
+                dy: -161,
+                b: "A".to_string()
+            }
+        );
+        assert_eq!(
+            info[7],
+            PosInfo::Between {
+                n: "D".to_string(),
+                a: "E".to_string(),
+                b: "B".to_string()
+            }
+        );
+    }
+
+    #[test]
+    fn part1_example() {
+        assert_eq!(part1(EXAMPLE), (10185, 13797));
+    }
+
+    #[test]
+    fn part2_example() {
+        // assert_eq!(part2(EXAMPLE), 0);
+    }
+}
