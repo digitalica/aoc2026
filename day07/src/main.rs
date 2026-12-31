@@ -30,6 +30,7 @@ fn main() {
 
     println!("Part 1: {:?}", part1(&input)); // 19379, 10762 correct
     println!("Part 2: {:?}", part2(&input));
+    // part2: 18782, 10540 incorrect (averages)
 }
 
 fn parse(input: &str) -> Vec<PosInfo> {
@@ -69,8 +70,7 @@ fn parse(input: &str) -> Vec<PosInfo> {
     infos
 }
 
-
-fn place(infos: Vec<PosInfo>) -> HashMap<String, (i32,i32)> {
+fn place(infos: Vec<PosInfo>) -> HashMap<String, (i32, i32)> {
     let mut positions: HashMap<String, (i32, i32)> = HashMap::new();
     loop {
         let mut nothing_changed = true;
@@ -111,26 +111,47 @@ fn place(infos: Vec<PosInfo>) -> HashMap<String, (i32,i32)> {
     positions
 }
 
-
 fn part1(input: &str) -> (i32, i32) {
     let infos = parse(input);
     let positions = place(infos);
     *positions.get(&"SHOVEL".to_string()).unwrap()
 }
 
+// [day07/src/main.rs:143:5] min_x = 15807
+// [day07/src/main.rs:143:5] max_x = 20872
+// [day07/src/main.rs:144:5] min_y = 9237
+// [day07/src/main.rs:144:5] max_y = 12447
+// [day07/src/main.rs:146:5] s = 237
+
+
 fn part2(input: &str) -> (i32, i32) {
     let infos = parse(input);
     let positions = place(infos);
-    let mut avg_x = 0_i64;
-    let mut avg_y = 0_i64;
-    for (name,pos) in &positions {
-        avg_x += pos.0 as i64;
-        avg_y += pos.1 as i64;
+    let mut max_x: i32 = i32::MIN;
+    let mut min_x: i32 = i32::MAX;
+    let mut max_y: i32 = i32::MIN;
+    let mut min_y: i32 = i32::MAX;
+    for (name, pos) in &positions {
+        let x = pos.0;
+        let y = pos.1;
+        if x < min_x {
+            min_x = x
+        }
+        if x > max_x {
+            max_x = x
+        }
+        if y < min_y {
+            min_y = y
+        }
+        if y > max_y {
+            max_y = y
+        }
     }
-    let c = positions.len() as i64;
-    avg_x /= c;
-    avg_y /= c;
-    (avg_x as i32, avg_y as i32)
+    dbg!(min_x, max_x);
+    dbg!(min_y, max_y);
+    let s = positions.len();
+    dbg!(s);
+    *positions.get(&"SHOVEL".to_string()).unwrap()
 }
 
 #[cfg(test)]
